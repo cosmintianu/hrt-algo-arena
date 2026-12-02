@@ -1,0 +1,19 @@
+[project]
+name = "hrt-algoarena"
+version = "0.1.0"
+description = "Hudson River Trading — Synthetic Market Prediction Challenge"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "attrs",
+    "ipykernel",
+    "ipywidgets",
+    "jupyter",
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "rich",
+    "scikit-learn",
+    "scipy",
+    "tqdm",
+]
