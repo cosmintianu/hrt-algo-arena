@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Algo Arena — 2-Minute Pitch Deck</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #131c31;
+    --card-2: #19243d;
+    --border: #263554;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #34d399;
+    --gold: #fbbf24;
+    --coral: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .deck {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 48px 72px;
+  }
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 1180px;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(145deg, #10182b 0%, #0d1424 100%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 48px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+
+  .slide-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .kicker {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .badge {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.14);
+    color: var(--green);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    white-space: nowrap;
+  }
+  h1 { font-size: 40px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; }
+  h2 { font-size: 31px; line-height: 1.2; font-weight: 800; letter-spacing: -0.015em; }
+  .subtitle { font-size: 18px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; flex: 1; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+  .card p, .card li { font-size: 15px; color: var(--muted); line-height: 1.5; }
+  .card ul { padding-left: 18px; }
+  .card li + li { margin-top: 6px; }
+
+  .stat-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .stat-val { font-size: 34px; font-weight: 800; color: var(--green); line-height: 1.1; }
+  .stat-val.blue { color: var(--accent); }
+  .stat-val.gold { color: var(--gold); }
+  .stat-lbl { font-size: 14px; color: var(--muted); margin-top: 6px; }
+
+  .highlight { color: var(--text); font-weight: 600; }
+  .green { color: var(--green); font-weight: 700; }
+  .gold { color: var(--gold); font-weight: 700; }
+  .coral { color: var(--coral); font-weight: 700; }
+  .blue { color: var(--accent); font-weight: 700; }
+
+  .footer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Controls & Speaker Notes */
+  .controls {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 54px;
+    background: rgba(11, 17, 32, 0.94);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    z-index: 20;
+  }
+  .progress-track {
+    position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #1e293b;
+  }
+  .progress-fill { height: 100%; background: var(--accent); transition: width 0.2s ease; }
+  .btn-group { display: flex; gap: 10px; align-items: center; }
+  button {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  .hint { font-size: 13px; color: var(--muted); }
+
+  .notes-drawer {
+    position: fixed;
+    bottom: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(920px, 92vw);
+    background: rgba(19, 28, 49, 0.97);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+    display: none;
+    z-index: 30;
+  }
+  .notes-drawer.open { display: block; }
+  .notes-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+
+  @media (max-width: 960px) {
+    .deck { padding: 14px 16px 66px; align-items: flex-start; overflow-y: auto; }
+    .slide {
+      aspect-ratio: auto;
+      min-height: auto;
+      padding: 22px 24px;
+      overflow: visible;
+    }
+    h1 { font-size: 28px; }
+    h2 { font-size: 23px; }
+    .subtitle { font-size: 15px; }
+    .stat-val { font-size: 24px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; gap: 12px; }
+  }
+
+  @media print {
+    body { height: auto; overflow: visible; background: #0b1120; }
+    .controls, .notes-drawer { display: none !important; }
+    .deck { display: block; padding: 0; }
+    .slide {
+      display: flex !important;
+      page-break-after: always;
+      break-after: page;
+      margin: 0 auto 20px;
+      box-shadow: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="deck">
+
+  <!-- SLIDE 1 -->
+  <section class="slide active" data-notes="0:00–0:20 | We see a stock's price and headlines for bars 0 to 49, and predict its return over bars 49 to 59. We're scored on consistency (Sharpe ratio) with only 10 test uploads. Instead of throwing a black-box AI at text, we played detective and figured out how the simulator works—lifting our local score from 0.57 to 3.52.">
+    <div>
+      <div class="slide-header">
+        <span class="kicker">Slide 1 · 0:00–0:20 · The Challenge &amp; Big Picture</span>
+        <span class="badge">5-Fold Local Sharpe: 0.57 → 3.52</span>
+      </div>
+      <h1>Cracking the Synthetic Market</h1>
+      <p class="subtitle">Playing detective on how the simulator works — instead of guessing with a black-box AI.</p>
+    </div>
+
+    <div class="card" style="padding: 18px 22px; margin: 10px 0;">
+      <svg viewBox="0 0 980 120" width="100%" height="115" aria-label="Session Timeline">
+        <rect x="20" y="34" width="470" height="44" rx="10" fill="#172554" stroke="#38bdf8" stroke-width="2"/>
+        <text x="255" y="61" text-anchor="middle" fill="#e0f2fe" font-size="16" font-weight="700">Bars 0 – 49: WHAT WE SEE (Prices + Headlines)</text>
+        <line x1="505" y1="14" x2="505" y2="104" stroke="#fbbf24" stroke-width="3" stroke-dasharray="6,4"/>
+        <text x="505" y="12" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="800">TRADE AT BAR 49</text>
+        <rect x="520" y="34" width="210" height="44" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+        <text x="625" y="61" text-anchor="middle" fill="#d1fae5" font-size="15" font-weight="700">Bars 49 – 59: PREDICT</text>
+        <rect x="745" y="34" width="215" height="44" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <text x="852" y="61" text-anchor="middle" fill="#94a3b8" font-size="14" font-weight="600">Bars 50–99 (Train Only)</text>
+      </svg>
+    </div>
+
+    <div class="grid-3">
+      <div class="stat-pill">
+        <div class="stat-val">0.57 → 3.52</div>
+        <div class="stat-lbl">6.2× jump in 5-fold local Sharpe (10,000 sessions)</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-val blue">Consistency</div>
+        <div class="stat-lbl">Scored by Sharpe ratio — steady wins beat lucky spikes</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-val gold">10 Uploads Max</div>
+        <div class="stat-lbl">Zero-leakage local CV protects our hidden test budget</div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Algo Arena · Plain-English Walkthrough</span>
+      <span>1 / 5</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 -->
+  <section class="slide" data-notes="0:20–0:45 | Clue 1: Every headline comes from just 50 recurring story types, and exact dollar or percentage numbers didn't change the price move. Clue 2: When news drops, the price drifts steadily for exactly 10 bars, then stops. So only bars 40–49 affect our target, while training on all 100 bars gives us 10× more examples—jumping Sharpe from 0.57 to 3.04.">
+    <div>
+      <div class="slide-header">
+        <span class="kicker">Slide 2 · 0:20–0:45 · Clues #1 &amp; #2</span>
+        <span class="badge">Sharpe: 0.57 → 3.04</span>
+      </div>
+      <h2>50 Story Types &amp; The 10-Bar Drift Echo</h2>
+    </div>
+
+    <div class="grid-2" style="margin-top: 14px;">
+      <div class="card">
+        <div>
+          <h3>Clue #1: 50 Reusable Story Templates</h3>
+          <p style="margin-bottom: 14px;">All 428 unique headline bodies collapse into <span class="highlight">50 simple story types</span> — with 100% overlap between training and test sets.</p>
+          <ul>
+            <li><span class="blue">"Secures $180M contract..."</span> → positive story</li>
+            <li><span class="coral">"Misses revenue by 12%..."</span> → negative story</li>
+            <li><span class="highlight">Dollar &amp; % numbers don't matter:</span> within the same story type, price moves are identical.</li>
+          </ul>
+        </div>
+        <p style="font-size: 14px; color: var(--green); font-weight: 700;">→ No messy NLP needed: learn 50 clean story effects.</p>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>Clue #2: Every Headline Drifts for 10 Bars</h3>
+          <svg viewBox="0 0 460 175" width="100%" height="165" aria-label="10-Bar Boxcar Drift">
+            <line x1="40" y1="140" x2="435" y2="140" stroke="#475569" stroke-width="1.5"/>
+            <!-- bars: -2, -1, 0(half), 1..9(full), 10(half), 11, 12 -->
+            <rect x="50" y="136" width="20" height="4" fill="#475569"/>
+            <rect x="76" y="136" width="20" height="4" fill="#475569"/>
+            <rect x="102" y="88" width="20" height="52" rx="3" fill="#38bdf8"/>
+            <rect x="128" y="36" width="20" height="104" rx="3" fill="#34d399"/>
+            <rect x="154" y="36" width="20" height="104" rx="3" fill="#34d399"/>
+            <rect x="180" y="36" width="20" height="104" rx="3" fill="#34d399"/>
+            <rect x="206" y="36" width="20" height="104" rx="3" fill="#34d399"/>
+            <rect x="232" y="36" width="20" height="104" rx="3" fill="#34d399"/>
+            <rect x="258" y="36" width="20" height="104" rx="3" fill="#34d399"/>
+            <rect x="284" y="36" width="20" height="104" rx="3" fill="#34d399"/>
+            <rect x="310" y="36" width="20" height="104" rx="3" fill="#34d399"/>
+            <rect x="336" y="36" width="20" height="104" rx="3" fill="#34d399"/>
+            <rect x="362" y="88" width="20" height="52" rx="3" fill="#38bdf8"/>
+            <rect x="388" y="136" width="20" height="4" fill="#475569"/>
+            <rect x="414" y="136" width="20" height="4" fill="#475569"/>
+            <text x="112" y="158" text-anchor="middle" fill="#94a3b8" font-size="11">b+0</text>
+            <text x="242" y="158" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">Bars b+1 … b+9 (Full Push)</text>
+            <text x="372" y="158" text-anchor="middle" fill="#94a3b8" font-size="11">b+10</text>
+            <text x="412" y="158" text-anchor="middle" fill="#94a3b8" font-size="11">0</text>
+          </svg>
+        </div>
+        <ul>
+          <li>Only bars <span class="highlight">40–49</span> still echo into bars 50–59.</li>
+          <li>Training on <span class="highlight">all 100 bars</span> gives <span class="green">10× more examples</span>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Press N for speaker notes · Arrows to navigate</span>
+      <span>2 / 5</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 -->
+  <section class="slide" data-notes="0:45–1:15 | Clue 3: Every session mixes headlines from 4 companies and hides which one we're trading. We discovered the 80 companies form 5 industries of 16, and each session has 3 from the same industry plus 1 random outsider. That outsider moves our stock zero percent—ignoring it jumped us to 3.29. And inside the 3 industry companies, the true stock moves ~3.5× harder than its peers—so we check bars 0 to 49 to see who actually moved the price.">
+    <div>
+      <div class="slide-header">
+        <span class="kicker">Slide 3 · 0:45–1:15 · Clue #3</span>
+        <span class="badge">Sharpe: 3.04 → 3.29</span>
+      </div>
+      <h2>Spotting the Real Stock in a 4-Company Crowd</h2>
+      <p class="subtitle">Each session mixes news from 4 companies — but only one is the stock we actually trade.</p>
+    </div>
+
+    <div class="grid-2" style="margin-top: 14px;">
+      <div class="card" style="justify-content: center; align-items: center;">
+        <svg viewBox="0 0 460 220" width="100%" height="215" aria-label="4 Company Structure">
+          <!-- Industry box -->
+          <rect x="18" y="18" width="290" height="184" rx="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6,4"/>
+          <text x="163" y="42" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">SAME INDUSTRY (3 Companies)</text>
+          <!-- True Stock -->
+          <circle cx="163" cy="96" r="34" fill="#064e3b" stroke="#fbbf24" stroke-width="3"/>
+          <text x="163" y="92" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="800">★ REAL STOCK</text>
+          <text x="163" y="110" text-anchor="middle" fill="#d1fae5" font-size="12" font-weight="700">100% Move</text>
+          <!-- Peers -->
+          <circle cx="88" cy="158" r="28" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+          <text x="88" y="155" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">Peer 1</text>
+          <text x="88" y="170" text-anchor="middle" fill="#34d399" font-size="11">~29%</text>
+          <circle cx="238" cy="158" r="28" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+          <text x="238" y="155" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">Peer 2</text>
+          <text x="238" y="170" text-anchor="middle" fill="#34d399" font-size="11">~29%</text>
+          <!-- Outsider -->
+          <circle cx="388" cy="112" r="38" fill="#1f1218" stroke="#fb7185" stroke-width="2.5"/>
+          <text x="388" y="106" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="800">OUTSIDER</text>
+          <text x="388" y="124" text-anchor="middle" fill="#fb7185" font-size="13" font-weight="800">0% Move</text>
+          <line x1="360" y1="84" x2="416" y2="140" stroke="#fb7185" stroke-width="2.5" opacity="0.6"/>
+        </svg>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>How We Untangle Them</h3>
+          <ul>
+            <li><span class="blue">Found the hidden industries:</span> grouping companies that appear together cleanly splits all 80 companies into <span class="highlight">5 industries of 16</span>.</li>
+            <li><span class="coral">Drop the outsider:</span> out-of-industry headlines have literally <span class="highlight">0% impact</span> (+0.000012). Ignoring them lifts Sharpe to <span class="green">3.29</span>.</li>
+            <li><span class="gold">Spot the real stock from bars 0–49:</span> the true stock moves <span class="highlight">~3.5× harder</span> than its two peers — so we score which company's earlier headlines actually moved the price.</li>
+          </ul>
+        </div>
+        <p style="font-size: 14px; color: var(--muted);">Even when 1–2 companies are quiet early on, exact probabilities handle the uncertainty cleanly.</p>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Press N for speaker notes · Arrows to navigate</span>
+      <span>3 / 5</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 -->
+  <section class="slide" data-notes="1:15–1:40 | Clue 4: Some sessions are calm and some are wild, measurable from bar highs and lows. Since Sharpe rewards consistency, we bet bigger on calm stocks and smaller on wild ones—lifting us to 3.40. Clue 5: Real news moves stay permanent, while random moves away from news value snap back like a stretched rubber band—lifting every single fold to 3.47.">
+    <div>
+      <div class="slide-header">
+        <span class="kicker">Slide 4 · 1:15–1:40 · Clues #4 &amp; #5</span>
+        <span class="badge">Sharpe: 3.29 → 3.40 → 3.47</span>
+      </div>
+      <h2>Calm vs. Wild Stocks &amp; Rubber-Band Snapback</h2>
+    </div>
+
+    <div class="grid-2" style="margin-top: 14px;">
+      <div class="card">
+        <div>
+          <h3>Clue #4: Size Bets by Stock Wildness (→ 3.40)</h3>
+          <svg viewBox="0 0 440 125" width="100%" height="120" aria-label="Calm vs Wild">
+            <text x="12" y="24" fill="#34d399" font-size="13" font-weight="700">Calm Stock → Bet Larger</text>
+            <polyline points="15,52 65,48 115,53 165,47 215,50 265,45 315,48 365,42 415,44" fill="none" stroke="#34d399" stroke-width="3"/>
+            <text x="12" y="80" fill="#fb7185" font-size="13" font-weight="700">Wild Stock → Bet Smaller</text>
+            <polyline points="15,100 50,78 85,118 120,82 155,115 190,74 225,116 260,80 295,114 330,76 365,112 415,92" fill="none" stroke="#fb7185" stroke-width="2.5"/>
+          </svg>
+          <ul>
+            <li>Bar highs &amp; lows predict future wildness (<span class="highlight">0.835</span> correlation).</li>
+            <li>News moves scale with wildness — dividing bets by wildness makes daily profits steady and boosted Sharpe to <span class="green">3.40</span>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>Clue #5: Price Minus News Snaps Back (→ 3.47)</h3>
+          <svg viewBox="0 0 440 125" width="100%" height="120" aria-label="Rubber-band Snapback">
+            <polyline points="15,85 110,85 130,52 245,52 265,44 330,44" fill="none" stroke="#38bdf8" stroke-width="3"/>
+            <polyline points="15,85 65,78 120,56 175,32 230,22 285,26 330,36" fill="none" stroke="#fb7185" stroke-width="2.5"/>
+            <path d="M 330,36 Q 375,42 420,44" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="5,4"/>
+            <line x1="230" y1="22" x2="230" y2="52" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3,3"/>
+            <text x="238" y="38" fill="#fbbf24" font-size="12" font-weight="700">Gap snaps back</text>
+            <text x="20" y="112" fill="#38bdf8" font-size="12">Blue = News Value</text>
+            <text x="165" y="112" fill="#fb7185" font-size="12">Red = Actual Price</text>
+            <text x="315" y="112" fill="#34d399" font-size="12">Green = Forecast</text>
+          </svg>
+          <ul>
+            <li><span class="blue">News moves stay permanent</span>; random price drift acts like a stretched rubber band.</li>
+            <li>Adding this gap improved <span class="green">all 5 test folds</span> (<span class="green">3.40 → 3.47</span>).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Press N for speaker notes · Arrows to navigate</span>
+      <span>4 / 5</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 -->
+  <section class="slide" data-notes="1:40–2:00 | Finally, we tested and threw out noisy ideas that didn't help—like headline saturation and bar-49 candle wicks—so we wouldn't overfit. Blending our clean rules model with two lightweight ML models tuned directly for Sharpe brought our final score to 3.52 across 5 folds, with zero data leakage and a verified submission file ready to upload.">
+    <div>
+      <div class="slide-header">
+        <span class="kicker">Slide 5 · 1:40–2:00 · Final Blend &amp; Scorecard</span>
+        <span class="badge">Final OOF Sharpe: 3.5236</span>
+      </div>
+      <h2>Disciplined Blend &amp; Ready to Submit</h2>
+    </div>
+
+    <div class="grid-2" style="margin-top: 12px;">
+      <div class="card">
+        <h3>Score Progression (5-Fold Local CV)</h3>
+        <svg viewBox="0 0 460 205" width="100%" height="195" aria-label="Sharpe Progression">
+          <!-- bars: 0.57, 3.04, 3.29, 3.40, 3.47, 3.52 (max 3.6 -> width 270) -->
+          <text x="10" y="25" fill="#94a3b8" font-size="12">Starter Baseline</text>
+          <rect x="145" y="12" width="43" height="18" rx="4" fill="#475569"/>
+          <text x="195" y="25" fill="#cbd5e1" font-size="12" font-weight="700">0.57</text>
+
+          <text x="10" y="57" fill="#94a3b8" font-size="12">50 Stories + 10-Bar</text>
+          <rect x="145" y="44" width="228" height="18" rx="4" fill="#38bdf8"/>
+          <text x="380" y="57" fill="#38bdf8" font-size="12" font-weight="700">3.04</text>
+
+          <text x="10" y="89" fill="#94a3b8" font-size="12">Drop Outsider Stock</text>
+          <rect x="145" y="76" width="247" height="18" rx="4" fill="#38bdf8"/>
+          <text x="399" y="89" fill="#38bdf8" font-size="12" font-weight="700">3.29</text>
+
+          <text x="10" y="121" fill="#94a3b8" font-size="12">Spot Stock + Wildness</text>
+          <rect x="145" y="108" width="255" height="18" rx="4" fill="#818cf8"/>
+          <text x="407" y="121" fill="#a5b4fc" font-size="12" font-weight="700">3.40</text>
+
+          <text x="10" y="153" fill="#94a3b8" font-size="12">+ Snapback Gap</text>
+          <rect x="145" y="140" width="260" height="18" rx="4" fill="#34d399" opacity="0.85"/>
+          <text x="412" y="153" fill="#6ee7b7" font-size="12" font-weight="700">3.47</text>
+
+          <text x="10" y="185" fill="#f1f5f9" font-size="12" font-weight="700">Final 3-Model Blend</text>
+          <rect x="145" y="172" width="264" height="18" rx="4" fill="#34d399"/>
+          <text x="416" y="185" fill="#34d399" font-size="13" font-weight="800">3.52</text>
+        </svg>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>Final 3-Part Recipe</h3>
+          <ul>
+            <li><span class="green">40%</span> Clean Rules Model (Bayes + Snapback, 3.48)</li>
+            <li><span class="green">40%</span> Sharpe-Tuned Linear Model (3.51)</li>
+            <li><span class="green">20%</span> Shallow Regularized Tree (3.45, adds diversity)</li>
+          </ul>
+          <h3 style="margin-top: 14px;">What We Threw Out (No Overfitting)</h3>
+          <ul>
+            <li>Dollar/% numbers, headline saturation, bar-49 wicks, and 17-feature kitchen-sink models — all failed CV.</li>
+          </ul>
+        </div>
+        <p style="font-size: 13px; color: var(--green); font-weight: 700;">✓ 5-fold: 3.52 ± 0.26 · Corr 0.233 · predictions.csv verified (10,000 rows, 0 NaNs)</p>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>Thank you! · Ready for Arcade Upload #1</span>
+      <span>5 / 5</span>
+    </div>
+  </section>
+
+</main>
+
+<div id="notesDrawer" class="notes-drawer">
+  <div class="notes-title">Speaker Notes (2-Min Pace)</div>
+  <div id="notesText"></div>
+</div>
+
+<footer class="controls">
+  <div class="progress-track"><div id="progressFill" class="progress-fill" style="width:20%;"></div></div>
+  <div class="btn-group">
+    <button onclick="prevSlide()">← Prev</button>
+    <button onclick="nextSlide()">Next →</button>
+    <button onclick="toggleNotes()">Notes (N)</button>
+  </div>
+  <div class="hint" id="slideCounter">Slide 1 of 5 · Use ← / → or Space · Print for PDF</div>
+</footer>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const notesDrawer = document.getElementById('notesDrawer');
+  const notesText = document.getElementById('notesText');
+  const progressFill = document.getElementById('progressFill');
+  const slideCounter = document.getElementById('slideCounter');
+  let idx = 0;
+
+  function render() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    notesText.textContent = slides[idx].dataset.notes || '';
+    progressFill.style.width = `${((idx + 1) / slides.length) * 100}%`;
+    slideCounter.textContent = `Slide ${idx + 1} of ${slides.length} · ← / → or Space · N for Notes`;
+  }
+  function nextSlide() { if (idx < slides.length - 1) { idx++; render(); } }
+  function prevSlide() { if (idx > 0) { idx--; render(); } }
+  function toggleNotes() { notesDrawer.classList.toggle('open'); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    else if (e.key === 'n' || e.key === 'N') { toggleNotes(); }
+  });
+  render();
+</script>
+</body>
+</html>
